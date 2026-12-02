@@ -32,6 +32,9 @@ Naive:      balance = getState(account); balance += amount; putState(account, ba
 Optimized:  putState(account-key, {+, amount})
 ```
 
+In the benchmark this is reduced to its simplest form: `conflict()` reads and increments one key, and
+`delta()` writes a unit increment under a fresh random key.
+
 Measured throughput (transactions/s) at each send rate:
 
 | Send rate (tx/s) | 10 | 20 | 30 | 40 | 50 | 60 | 70 | 80 | 90 | 100 |
@@ -39,8 +42,12 @@ Measured throughput (transactions/s) at each send rate:
 | Naive | 1.7 | 1.8 | 1.9 | 0.9 | 0.2 | 0.1 | ~0 | ~0 | ~0 | ~0 |
 | Delta | 9.9 | 19.8 | 29.7 | 38.8 | **41.2** | 11.7 | 3.9 | 4.7 | 0.8 | 0.9 |
 
-The delta chaincode kept pace with the send rate up to 50 tx/s (peak 41.2 tx/s), while the
-naive one never got above 2 tx/s. Above 50 tx/s the delta chaincode's throughput also dropped sharply.
+The delta chaincode kept pace with the send rate up to about 40 tx/s and peaked at 41.2 tx/s at a
+50 tx/s send rate. Above that its throughput also collapsed. The naive one never got above 2 tx/s.
+
+The absolute numbers are low because the nodes were small single-board computers (the scripts log
+in as `atomicpi`, the default user on Atomic Pi boards). The comparison between the two chaincodes
+is the result; the throughput figures say nothing about Fabric on server hardware.
 
 ### The testbed
 
@@ -61,7 +68,7 @@ capstone on consensus performance. Fabric ran natively (no Docker), one componen
 - **Naive vs delta chaincode** ([`contract/fabric/delta/`](packages/caliper-samples/src/contract/fabric/delta)):
   `conflict()` does a read-modify-write on one key, and `delta()` writes a new key per transaction.
   [`benchmark/delta/config.yaml`](packages/caliper-samples/benchmark/delta/config.yaml) runs one round
-  of each (callbacks [`conflict.js`](packages/caliper-samples/benchmark/delta/conflict.js) and
+  of each at a fixed rate; the 10–100 tx/s sweep above was run by changing `tps` between runs (callbacks [`conflict.js`](packages/caliper-samples/benchmark/delta/conflict.js) and
   [`delta.js`](packages/caliper-samples/benchmark/delta/delta.js)). This is the experiment above.
 - **CPU-bound chaincode** ([Node](packages/caliper-samples/src/contract/fabric/cpu/node/cpu.js),
   [Go](packages/caliper-samples/src/contract/fabric/cpu/go/simpletest.go)): each transaction
@@ -102,7 +109,9 @@ Fabric 1.4 and Node 8/10. Treat it as a reference, not a turnkey setup. To repro
    `python3 capstone/processMonitor.py 9001 <fabric-pid>`.
 3. From the control machine: `cd capstone && ./restartNetwork.sh`.
 4. On the client node: `./launchClient.sh kafka create` for the first run (creates the channel),
-   then `./launchClient.sh kafka`. Reports are written to `~/reports/`.
+   then `./launchClient.sh kafka`. The script always runs `benchmark/simple/config.yaml`; to run the
+   delta or CPU workloads, change the `-c` path on its last line. Reports are written to
+   `/home/atomicpi/reports/`, a path hard-coded in `packages/caliper-core/lib/caliper-flow.js`.
 
 ## Branches
 
