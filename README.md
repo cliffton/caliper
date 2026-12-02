@@ -1,8 +1,8 @@
 # Caliper fork: benchmarking Hyperledger Fabric on a bare-metal Kafka cluster
 
 > **This is a fork of [Hyperledger Caliper](https://github.com/hyperledger-caliper/caliper)
-> used for my RIT MS Computer Science capstone (summer–fall 2019), with
-> [Manpreet Kaur](https://github.com/manpkaur).** The original Caliper README follows below.
+> used for my RIT MS Computer Science capstone (summer–fall 2019).** The original Caliper README
+> follows below.
 
 ## What we did
 
