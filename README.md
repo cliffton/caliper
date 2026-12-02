@@ -4,10 +4,10 @@
 > used for my RIT MS Computer Science capstone (summer–fall 2019).** The original Caliper README
 > follows below.
 
-## What we did
+## What I did
 
 Upstream Caliper benchmarks blockchain networks that run in Docker containers on one machine.
-We wanted numbers from a real distributed deployment, so we ran Hyperledger Fabric 1.4 with a
+I wanted numbers from a real distributed deployment, so I ran Hyperledger Fabric 1.4 with a
 Kafka ordering service across a 12-node physical cluster, one Fabric component per machine:
 
 | Hosts | Role |
@@ -18,10 +18,10 @@ Kafka ordering service across a 12-node physical cluster, one Fabric component p
 | 2 | Peers (`peer0.org1`, `peer0.org2`) |
 | 1 | Caliper client that drives load and collects metrics |
 
-We then measured throughput, latency and per-node CPU and memory under workloads designed to
+I then measured throughput, latency and per-node CPU and memory under workloads designed to
 stress different parts of Fabric.
 
-## What we added
+## What I added
 
 **1. Remote, per-node resource monitoring.** Caliper could only watch local Docker containers or
 local processes, which is useless when every component runs on a different machine.
@@ -47,7 +47,7 @@ local processes, which is useless when every component runs on a different machi
   start each component natively (no Docker) on its host.
 - `restartNetwork.sh` pulls the latest code on every node over SSH, tears the network down
   (`killAll.sh`, `kill/`) and brings it back up in dependency order.
-- `blockSize.sh` regenerates the genesis block and channel config (`configtxgen`), so we could
+- `blockSize.sh` regenerates the genesis block and channel config (`configtxgen`), so I could
   re-run experiments with different block sizes.
 - `launchClient.sh` runs a benchmark from the client node.
 - `hosts` maps the Fabric hostnames to the cluster's IPs.
